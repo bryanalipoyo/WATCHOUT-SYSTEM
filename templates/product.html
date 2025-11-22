@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{ product[1] }} | Watch Out</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+body { background-color: #faf7f7; color: #333; overflow-x: hidden; }
+
+.header { display: flex; justify-content: space-between; align-items: center; background-color: white; border-radius: 20px; padding: 10px 40px; margin: 15px auto; width: 90%; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.header img { width: 100px; border-radius: 35px; }
+.nav-links { display: flex; align-items: center; gap: 15px; }
+.nav-links a { font-size: 18px; font-weight: 500; text-decoration: none; color: #000; padding: 10px 15px; border-radius: 10px; transition: all 0.3s ease; }
+.nav-links a:hover { background-color: #f2a900; color: white; }
+
+.product-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 50px; padding: 50px 10%; }
+.product-image img { width: 430px; height: 430px; object-fit: cover; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+.product-info { width: 430px; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); position: relative; }
+
+.floating-cart {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background-color: #001c57;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  z-index: 10;
+  text-decoration: none;
+}
+.floating-cart .cart-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #f2a900;
+  width: 18px;
+  height: 18px;
+  font-size: 0.75rem;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #001c57;
+  font-weight: bold;
+}
+
+
+.flying-cart-icon {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background-color: #001c57;
+  border-radius: 50%;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.8rem;
+  z-index: 1000;
+  transition: all 0.8s ease-in-out;
+}
+
+.product-info h2 { color: #001c57; font-size: 1rem; margin-bottom: 10px; text-transform: uppercase; }
+.product-info h1 { font-size: 2rem; font-weight: 700; margin-bottom: 15px; }
+.price { margin-bottom: 20px; font-size: 1.3rem; }
+.new-price { color: #001c57; font-weight: bold; font-size: 1.4rem; }
+.rating { color: #f2a900; font-size: 1.1rem; margin-bottom: 10px; }
+.reviews { font-size: 0.95rem; color: #666; margin-left: 5px; }
+.quantity { display: flex; align-items: center; gap: 10px; margin: 20px 0; }
+.quantity button { padding: 5px 10px; border: 1px solid #ccc; background-color: white; cursor: pointer; font-size: 1rem; border-radius: 5px; }
+.quantity input { width: 50px; text-align: center; border: 1px solid #ccc; border-radius: 5px; height: 30px; }
+
+.btn { width: 100%; padding: 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-bottom: 10px; text-align: center; display: inline-block; text-decoration: none; }
+.btn-cart { background: white; color: #001c57; border: 2px solid #001c57; }
+.btn-cart:hover { background: #f2a900; color: white; border: 2px solid #f2a900; }
+.btn-buy { background: #001c57; color: white; }
+.btn-buy:hover { background: #334e8a; }
+
+footer { text-align: center; padding: 20px 0; background: #001c57; color: white; margin-top: 30px; }
+
+.feedback-section {
+  width: 90%;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+.feedback-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; }
+.feedback-list { margin-top: 10px; }
+.feedback-item { padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+.feedback-item:last-child { border-bottom: none; }
+.feedback-name { color:#001c57; font-weight:700; }
+.feedback-stars { color:#f2a900; margin-left:8px; }
+.feedback-date { color:#999; font-size:0.85rem; margin-left:10px; }
+
+.feedback-form label { display:block; margin-top:12px; font-weight:600; }
+.feedback-form input, .feedback-form select, .feedback-form textarea {
+  width:100%; padding:10px; border-radius:10px; border:1px solid #ccc; margin-top:6px;
+}
+
+@media (max-width: 768px) {
+  .product-container { flex-direction: column; align-items: center; }
+  .product-info { width: 90%; }
+  .product-image img { width: 90%; height: auto; }
+  .feedback-section { width: 95%; }
+}
+</style>
+</head>
+<body>
+
+<nav class="header">
+  <img src="{{ url_for('static', filename='watchoutlogo.jpg') }}" alt="Watch Out Logo" />
+  <div class="nav-links">
+    <a href="{{ url_for('home') }}">Home</a>
+    <a href="{{ url_for('about') }}">About Us</a>
+    <a href="{{ url_for('contact') }}">Contact Us</a>
+    <a href="{{ url_for('buy') }}">Buy Watch</a>
+    {% if session.get('user_id') %}
+    <a href="{{ url_for('orders') }}">My Orders</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Login</a>
+    {% endif %}
+  </div>
+</nav>
+
+<section class="product-container">
+  <div class="product-image">
+    <img src="{{ url_for('static', filename='images/' ~ product['image']) }}" alt="{{ product['name'] }}" />
+  </div>
+
+  <div class="product-info">
+
+    <a href="{{ url_for('cart') }}" class="floating-cart">
+      <i class="fas fa-shopping-cart"></i>
+      <div class="cart-count" id="cartCount">0</div>
+    </a>
+
+    <h2>WATCH OUT</h2>
+    <h1>{{ product['name'] }}</h1>
+    <div class="price">
+      <span class="new-price">₱{{ "{:,.2f}".format(product['price']|float) }} PHP</span>
+    </div>
+    <p>Shipping calculated at checkout.</p>
+
+    <div class="rating">
+      ★★★★★ <span class="reviews">249 reviews</span>
+    </div>
+
+    {% if product['stock']|int > 0 %}
+    <div class="quantity">
+      <label>Quantity:</label>
+      <button type="button" onclick="decreaseQty()">-</button>
+      <input type="text" id="qty" value="1" />
+      <button type="button" onclick="increaseQty()">+</button>
+    </div>
+
+    <button id="addToCartBtn" class="btn btn-cart">Add to Cart</button>
+    <a href="{{ url_for('buy_now', product_id=product['id']) }}" class="btn btn-buy">Buy Now</a>
+
+    {% else %}
+    <button class="btn btn-cart" disabled>Out of Stock</button>
+    {% endif %}
+  </div>
+</section>
+
+
+<section class="feedback-section" id="feedback-section">
+  <div class="feedback-header">
+    <h2 style="color:#001c57; margin:0;">Customer Feedback</h2>
+    <div style="color:#666;">{{ feedbacks|length }} review{{ 's' if feedbacks|length != 1 }}</div>
+  </div>
+
+  <div class="feedback-list">
+    {% if feedbacks %}
+      {% for fb in feedbacks %}
+        <div class="feedback-item">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <span class="feedback-name">{{ fb['name'] }}</span>
+              <span class="feedback-stars">
+                {% for i in range(fb['rating']) %}★{% endfor %}
+              </span>
+              <span class="feedback-date">{{ fb['created_at'] }}</span>
+            </div>
+          </div>
+          <div class="feedback-message" style="margin-top:8px;">{{ fb['message'] }}</div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>No feedback yet. Be the first to review this product!</p>
+    {% endif %}
+  </div>
+
+  <hr style="margin:18px 0; border:none; border-top:1px solid #f0f0f0;">
+
+  <h3 style="color:#001c57; margin-bottom:8px;">Leave a Feedback</h3>
+  <form action="{{ url_for('product', product_id=product['id']) }}" method="POST" class="feedback-form">
+    <label for="name">Your name</label>
+    <input id="name" name="name" required placeholder="John Doe">
+
+    <label for="rating">Rating</label>
+    <select id="rating" name="rating" required>
+      <option value="5">5 - Excellent</option>
+      <option value="4">4 - Good</option>
+      <option value="3">3 - Average</option>
+      <option value="2">2 - Poor</option>
+      <option value="1">1 - Very Bad</option>
+    </select>
+
+    <label for="message">Your message</label>
+    <textarea id="message" name="message" rows="4" required placeholder="Tell others what you think..."></textarea>
+
+    <button type="submit">Submit Feedback</button>
+  </form>
+</section>
+
+<footer>
+  &copy; 2025 <span>Watch Out</span> | All Rights Reserved
+</footer>
+
+<script>
+let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+const cartCountElem = document.getElementById('cartCount');
+
+function updateCartCount() {
+  let count = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  cartCountElem.textContent = count;
+}
+updateCartCount();
+
+function increaseQty() {
+  let qty = document.getElementById('qty');
+  qty.value = parseInt(qty.value) + 1;
+}
+function decreaseQty() {
+  let qty = document.getElementById('qty');
+  if (parseInt(qty.value) > 1) {
+    qty.value = parseInt(qty.value) - 1;
+  }
+}
+
+
+const addToCartBtn = document.getElementById('addToCartBtn');
+const cartIcon = document.querySelector('.floating-cart');
+
+addToCartBtn.addEventListener('click', () => {
+  const qty = parseInt(document.getElementById('qty').value);
+  const productObj = {
+    id: "{{ product['id'] }}",
+    name: "{{ product['name'] }}",
+    price: parseFloat("{{ product['price'] }}"),
+    image: "{{ url_for('static', filename='images/' ~ product['image']) }}",
+    quantity: qty
+  };
+
+
+  const existingIndex = cartItems.findIndex(item => item.id === productObj.id);
+  if (existingIndex !== -1) {
+    cartItems[existingIndex].quantity += qty;
+  } else {
+    cartItems.push(productObj);
+  }
+  localStorage.setItem('cartItems', JSON.stringify(cartItems));
+  updateCartCount();
+
+
+  const btnRect = addToCartBtn.getBoundingClientRect();
+  const cartRect = cartIcon.getBoundingClientRect();
+
+  const flyingIcon = document.createElement('div');
+  flyingIcon.classList.add('flying-cart-icon');
+  flyingIcon.innerHTML = '<i class="fas fa-shopping-cart"></i>';
+  document.body.appendChild(flyingIcon);
+
+
+  flyingIcon.style.left = btnRect.left + btnRect.width / 2 - 15 + 'px';
+  flyingIcon.style.top = btnRect.top + btnRect.height / 2 - 15 + 'px';
+
+  flyingIcon.offsetWidth; 
+
+
+  flyingIcon.style.left = cartRect.left + cartRect.width / 2 - 15 + 'px';
+  flyingIcon.style.top = cartRect.top + cartRect.height / 2 - 15 + 'px';
+  flyingIcon.style.opacity = '0.5';
+  flyingIcon.style.transform = 'scale(0)';
+
+  flyingIcon.addEventListener('transitionend', () => flyingIcon.remove());
+});
+</script>
+
+</body>
+</html>
